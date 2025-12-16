@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Controle de Produtos</title>
+  <link rel="stylesheet" href="styles.css">
+  <!-- jsPDF (CDN) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+  <div id="app" class="app">
+    <!-- Top bar -->
+    <header class="topbar">
+      <div class="top-left">
+        <button id="backBtn" class="icon-btn hidden" title="Voltar">
+          <!-- back -->
+          <svg viewBox="0 0 24 24" width="18" height="18"><path d="M15 18l-6-6 6-6" stroke="white" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div>
+          <h1 id="topTitle">Listas</h1>
+          <small id="topSubtitle">Controle de Produtos</small>
+        </div>
+      </div>
+
+      <div class="top-right">
+        <input id="search" placeholder="Buscar produto ou lista..." />
+        <button id="newListFab" class="fab" title="Nova lista">
+          <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Views -->
+    <main class="view-area">
+      <!-- Catalog view (Salão / Cozinha / Bar) -->
+      <section id="catalogView" class="view">
+        <div id="productsGrid" class="products-grid"></div>
+      </section>
+
+      <!-- Lists view -->
+      <section id="listsView" class="view active">
+        <div class="lists-header">
+          <h2>Listas salvas</h2>
+        </div>
+        <div id="listsContainer"></div>
+      </section>
+
+      <!-- Config view -->
+      <section id="configView" class="view">
+        <h2>Configurações & Cadastro</h2>
+        <div class="card">
+          <h3>Nova categoria</h3>
+          <div class="formgrid">
+            <input id="newCategoryName" placeholder="Nome da categoria" />
+            <button id="addCategoryBtn" class="btn primary">Criar categoria</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Cadastrar Produto </h3>
+          <div class="formgrid">
+            <input id="manualName" placeholder="Nome do produto" />
+            <select id="manualSector"></select>
+            <input id="manualStock" type="number" min="0" placeholder="Estoque (opcional)" />
+            <button id="addManualBtn" class="btn primary">Adicionar</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Catálogo atual</h3>
+          <small class="muted"></small>
+          <div id="catalogList" class="catalog-list"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom navigation (mobile style) -->
+    <nav class="bottom-nav" role="navigation" aria-label="Navegação">
+      <button class="tab" data-tab="listas" title="Listas">
+        <span class="tab-label">
+          <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
+          Listas
+        </span>
+      </button>
+
+      <button class="tab" data-tab="config" title="Config">
+        <span class="tab-label">
+          <svg viewBox="0 0 24 24"><path d="M12 15.5A3.5 3.5 0 1 0 12 8.5a3.5 3.5 0 0 0 0 7zM19.4 15a1.9 1.9 0 0 0 .1-1l1.8-1.4-2-3.5-2.1.5c-.3-.3-.7-.5-1.1-.7l-.3-2.2H9.6L9.3 8.9c-.4.1-.8.3-1.1.6L6.1 8.9 4.1 12.4 5.9 13.9a2 2 0 0 0-.1 1l-1.8 1.4 2 3.5 2.1-.5c.3.3.7.5 1.1.7l.3 2.2h4.8l.3-2.2c.4-.1.8-.3 1.1-.6l2.1.6 2-3.5z" fill="currentColor"/></svg>
+          Config
+        </span>
+      </button>
+    </nav>
+
+    <!-- Floating editors / modals (simple) -->
+    <div id="editorSheet" class="sheet hidden">
+      <div class="sheet-card">
+        <h3 id="sheetTitle">Nova Lista</h3>
+        <div class="formgrid">
+          <input id="sheetName" placeholder="Nome (obrigatório)" />
+          <input id="sheetDate" type="date" />
+          <select id="sheetSector">
+            <option value="salao">Salão</option>
+            <option value="cozinha">Cozinha</option>
+            <option value="bar">Bar</option>
+            <option value="kids">Kids</option>
+          </select>
+        </div>
+
+        <div class="card-small">
+          <h4>Adicionar item</h4>
+          <div class="formgrid">
+            <select id="sheetProduct"></select>
+          <input id="sheetQty" type="number" min="0" value="1" />
+            <select id="sheetUnit">
+              <option value="unidade">Unidade</option>
+              <option value="litro">Litro</option>
+              <option value="kilos">Kilos</option>
+              <option value="caixa">Caixa</option>
+              <option value="pacote">Pacote</option>
+              <option value="fardo">Fardo</option>
+              <option value="gramas">Gramas</option>
+            </select>
+            <button id="sheetAddItem" class="btn primary">Adicionar</button>
+          </div>
+          <div id="sheetItems" class="sheet-items"></div>
+        </div>
+
+        <div class="sheet-actions">
+          <button id="sheetSave" class="btn primary">Salvar lista</button>
+          <button id="sheetCancel" class="btn">Cancelar</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
